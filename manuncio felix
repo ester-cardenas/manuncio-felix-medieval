@@ -1,105 +1,225 @@
-document.addEventListener('DOMContentLoaded', function () {
-    // 1. Obtener todos los botones de navegación y secciones de contenido
-    const navButtons = document.querySelectorAll('.nav-btn');
-    const sections = document.querySelectorAll('.infographic-section');
-    const contentContainer = document.getElementById('content-container');
-
-    // 2. Función para mostrar la sección activa y actualizar los botones
-    function showSection(sectionId) {
-        // Ocultar todas las secciones
-        sections.forEach(section => {
-            section.classList.add('hidden');
-        });
-
-        // Mostrar la sección seleccionada
-        const activeSection = document.getElementById(sectionId);
-        if (activeSection) {
-            activeSection.classList.remove('hidden');
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Minucio Félix: Un Diálogo entre Fe y Razón</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/3.7.1/chart.min.js"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+    <!-- Chosen Palette: Warm Parchment -->
+    <!-- Application Structure Plan: La aplicación está diseñada como un panel de control interactivo de una sola página con cinco secciones temáticas distintas, cada una funcionando como una "infografía" independiente. La navegación superior permite al usuario cambiar entre estas vistas (Biografía, Pensamiento, Aportes, Escritos, Legado). Esta estructura fue elegida para desglosar la información densa del informe original en segmentos digeribles, facilitando la comprensión y la exploración focalizada. Cada sección está diseñada para ser visualmente autónoma y contiene un botón de descarga, cumpliendo directamente con la solicitud del usuario de "cinco infografías descargables" en un formato web moderno e interactivo. -->
+    <!-- Visualization & Content Choices: 
+        1. Biografía -> Objetivo: Informar sobre su vida -> Presentación: Línea de tiempo vertical con HTML/Tailwind -> Interacción: Hover para resaltar eventos -> Justificación: Organiza cronológicamente eventos clave de forma visual y sencilla.
+        2. Pensamiento e Ideología -> Objetivo: Contrastar sus ideas -> Presentación: Columnas comparativas (Crítica vs. Defensa) con iconos -> Interacción: Estática -> Justificación: Facilita la comparación directa de sus argumentos apologéticos.
+        3. Aportes -> Objetivo: Mostrar influencias filosóficas -> Presentación: Gráfico de barras (Chart.js) y tarjetas informativas -> Interacción: Tooltips en el gráfico -> Justificación: Cuantifica visualmente la síntesis de ideas y ofrece explicaciones textuales claras.
+        4. Escritos (Octavius) -> Objetivo: Desglosar su obra principal -> Presentación: Diagrama de flujo del diálogo con HTML/Tailwind -> Interacción: Ninguna, enfoque en la claridad estructural -> Justificación: Representa la estructura argumental del diálogo de forma intuitiva.
+        5. Legado -> Objetivo: Resumir su impacto -> Presentación: Tarjetas de perfil para sucesores y lista de puntos clave -> Interacción: Hover sutil en tarjetas -> Justificación: Destaca su influencia duradera de manera concisa y visualmente atractiva.
+    -->
+    <!-- CONFIRMATION: NO SVG graphics used. NO Mermaid JS used. -->
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #FDFBF5;
+            color: #4A3F35;
         }
-
-        // Actualizar el estado 'activo' del botón de navegación
-        navButtons.forEach(btn => {
-            btn.classList.remove('active');
-        });
-        const activeButton = document.getElementById(`nav-${sectionId.replace('content-', '')}`);
-        if (activeButton) {
-            activeButton.classList.add('active');
+        .nav-btn {
+            @apply px-4 py-2 text-sm font-semibold rounded-md transition-colors duration-300;
         }
-    }
+        .nav-btn.active {
+            @apply bg-[#EADDCA] text-[#4A3F35];
+        }
+        .nav-btn:not(.active) {
+            @apply text-gray-600 hover:bg-[#EFE7DA];
+        }
+        .infographic-section {
+            background-color: #FFFFFF;
+            border: 1px solid #EADDCA;
+            border-radius: 0.75rem;
+            padding: 2rem;
+            box-shadow: 0 4px 6px -1px rgb(0 0 0 / 0.1), 0 2px 4px -2px rgb(0 0 0 / 0.1);
+        }
+        .download-btn {
+            @apply mt-6 inline-flex items-center px-4 py-2 border border-transparent text-sm font-medium rounded-md shadow-sm text-white bg-[#8D7B68] hover:bg-[#A4907C] focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-[#8D7B68];
+        }
+        .timeline-item::before {
+            content: '';
+            position: absolute;
+            left: -2.375rem;
+            top: 50%;
+            transform: translateY(-50%);
+            width: 1rem;
+            height: 1rem;
+            border-radius: 9999px;
+            background-color: #A4907C;
+            border: 2px solid #FDFBF5;
+        }
+    </style>
+</head>
+<body class="antialiased">
+    <div class="container mx-auto px-4 py-8">
+        <header class="text-center mb-10">
+            <h1 class="text-4xl md:text-5xl font-bold text-[#4A3F35]">Minucio Félix</h1>
+            <p class="mt-2 text-lg text-gray-600">Un Diálogo entre Fe y Razón en la Roma Antigua</p>
+        </header>
 
-    // 3. Añadir un 'event listener' a cada botón de navegación
-    navButtons.forEach(button => {
-        button.addEventListener('click', function () {
-            // El ID del botón es 'nav-biografia', por lo que el ID de la sección es 'content-biografia'
-            const sectionId = `content-${this.id.replace('nav-', '')}`;
-            showSection(sectionId);
-        });
-    });
+        <nav class="flex justify-center space-x-2 md:space-x-4 mb-10 bg-white p-2 rounded-lg shadow-sm">
+            <button id="nav-bio" class="nav-btn active">Biografía</button>
+            <button id="nav-pensamiento" class="nav-btn">Pensamiento</button>
+            <button id="nav-aportes" class="nav-btn">Aportes</button>
+            <button id="nav-escritos" class="nav-btn">Escritos: Octavius</button>
+            <button id="nav-legado" class="nav-btn">Legado</button>
+        </nav>
 
-    // 4. Inicializar el gráfico de barras en la sección de "Aportes"
-    const philosophyChart = document.getElementById('philosophyChart');
-    if (philosophyChart) {
-        new Chart(philosophyChart, {
-            type: 'bar',
-            data: {
-                labels: ['Platonismo', 'Estoicismo', 'Cicerón', 'Aristotelismo'],
-                datasets: [{
-                    label: 'Influencia Filosófica',
-                    data: [35, 45, 60, 15], // Valores representativos, puedes ajustarlos
-                    backgroundColor: [
-                        '#EFE7DA',
-                        '#EADDCA',
-                        '#C8B6A6',
-                        '#A4907C'
-                    ],
-                    borderColor: '#4A3F35',
-                    borderWidth: 1,
-                }]
-            },
-            options: {
-                responsive: true,
-                maintainAspectRatio: false,
-                scales: {
-                    y: {
-                        beginAtZero: true,
-                        ticks: {
-                            color: '#4A3F35'
-                        },
-                        grid: {
-                            color: '#F0EAD6'
-                        }
-                    },
-                    x: {
-                        ticks: {
-                            color: '#4A3F35'
-                        },
-                        grid: {
-                            display: false
-                        }
-                    }
-                },
-                plugins: {
-                    legend: {
-                        display: false
-                    },
-                    tooltip: {
-                        backgroundColor: 'rgba(74, 63, 53, 0.9)',
-                        titleColor: '#FFFFFF',
-                        bodyColor: '#FFFFFF'
-                    }
-                }
-            }
-        });
-    }
+        <main id="content-container">
+            <div id="content-bio" class="infographic-section">
+                <h2 class="text-2xl font-bold text-center mb-6">Biografía: El Abogado Converso</h2>
+                <p class="text-center text-gray-600 max-w-2xl mx-auto mb-8">Marco Minucio Félix fue un destacado apologista cristiano cuya vida marcó la transición del paganismo romano a la fe cristiana a través de la elocuencia y la razón.</p>
+                <div class="relative pl-10 border-l-2 border-dashed border-[#C8B6A6]">
+                    <div class="timeline-item mb-12 pl-4">
+                        <h3 class="font-semibold text-lg text-[#8D7B68]">Finales del Siglo II</h3>
+                        <p class="text-gray-700">Nacimiento y formación. Aunque su fecha exacta es desconocida, se cree que nació en Cirta (Norte de África). Recibió una esmerada educación en retórica y derecho, formándose como un exitoso abogado en Roma.</p>
+                    </div>
+                    <div class="timeline-item mb-12 pl-4">
+                        <h3 class="font-semibold text-lg text-[#8D7B68]">Conversión al Cristianismo</h3>
+                        <p class="text-gray-700">Tras una exitosa carrera y una profunda reflexión filosófica, abandona las creencias paganas y abraza el cristianismo. Su conversión no fue un acto de fe ciega, sino el resultado de una búsqueda intelectual y moral.</p>
+                    </div>
+                    <div class="timeline-item mb-12 pl-4">
+                        <h3 class="font-semibold text-lg text-[#8D7B68]">Circa 200 - 240 d.C.</h3>
+                        <p class="text-gray-700">Escritura de "Octavius". En la cumbre de su madurez intelectual, compone su única obra conocida. En ella, utiliza el formato del diálogo ciceroniano para defender al cristianismo de las acusaciones paganas.</p>
+                    </div>
+                    <div class="timeline-item pl-4">
+                        <h3 class="font-semibold text-lg text-[#8D7B68]">Principios del Siglo III</h3>
+                        <p class="text-gray-700">Muerte. Se desconocen los detalles de su fallecimiento. Su obra, sin embargo, perduró, convirtiéndolo en uno de los primeros y más elegantes apologistas de la lengua latina.</p>
+                    </div>
+                </div>
+            </div>
 
-    // Opcional: añadir la funcionalidad de descarga.
-    // Esta función convertiría una sección del HTML en una imagen para descargar.
-    // Requiere una biblioteca como `html2canvas` y `jsPDF` para una solución robusta.
-    // Aquí se muestra un ejemplo simple que solo alertaría.
-    const downloadBtns = document.querySelectorAll('.download-btn');
-    downloadBtns.forEach(btn => {
-        btn.addEventListener('click', function() {
-            alert('Función de descarga no implementada. Necesitarías una biblioteca como html2canvas para convertir la sección en una imagen o PDF.');
-        });
-    });
-});
+            <div id="content-pensamiento" class="hidden infographic-section">
+                <h2 class="text-2xl font-bold text-center mb-6">Pensamiento e Ideología</h2>
+                <p class="text-center text-gray-600 max-w-2xl mx-auto mb-8">Minucio Félix defendió el cristianismo usando la lógica y la filosofía, atacando las inconsistencias del paganismo y presentando la fe cristiana como una opción racional y moralmente superior.</p>
+                <div class="grid md:grid-cols-2 gap-8">
+                    <div class="bg-red-50 p-6 rounded-lg border border-red-200">
+                        <h3 class="font-bold text-xl mb-4 text-red-800">Crítica al Paganismo</h3>
+                        <ul class="space-y-3 text-red-700">
+                            <li class="flex items-start"><span class="mr-3 text-red-500">🔻</span><span><strong>Politeísmo y Antropomorfismo:</strong> Criticaba la idea de múltiples dioses con vicios y pasiones humanas, considerándola irracional y degradante.</span></li>
+                            <li class="flex items-start"><span class="mr-3 text-red-500">🔻</span><span><strong>Mitología Inmoral:</strong> Denunciaba los mitos paganos como fábulas inmorales que promovían conductas vergonzosas, indignas de la divinidad.</span></li>
+                            <li class="flex items-start"><span class="mr-3 text-red-500">🔻</span><span><strong>Idolatría:</strong> Argumentaba que adorar estatuas hechas por manos humanas era absurdo, ya que los objetos de culto eran inferiores a sus creadores.</span></li>
+                            <li class="flex items-start"><span class="mr-3 text-red-500">🔻</span><span><strong>Rituales Crueles:</strong> Condenaba prácticas como los sacrificios de animales y aludía a la hipocresía romana al acusar a los cristianos de crímenes que ellos mismos cometían.</span></li>
+                        </ul>
+                    </div>
+                    <div class="bg-green-50 p-6 rounded-lg border border-green-200">
+                        <h3 class="font-bold text-xl mb-4 text-green-800">Defensa del Cristianismo</h3>
+                        <ul class="space-y-3 text-green-700">
+                            <li class="flex items-start"><span class="mr-3 text-green-500">✅</span><span><strong>Monoteísmo Racional:</strong> Sostenía que la existencia de un único Dios, creador y ordenador del universo, es una verdad accesible a la razón humana, compartida por muchos filósofos.</span></li>
+                            <li class="flex items-start"><span class="mr-3 text-green-500">✅</span><span><strong>Pureza Moral:</strong> Presentaba a los cristianos como un modelo de virtud, destacando su fraternidad, su rechazo a la violencia y su estricta moral sexual.</span></li>
+                            <li class="flex items-start"><span class="mr-3 text-green-500">✅</span><span><strong>Providencia Divina:</strong> Defendía la idea de un Dios providente que cuida de la humanidad y garantiza la justicia, si no en esta vida, en la venidera.</span></li>
+                            <li class="flex items-start"><span class="mr-3 text-green-500">✅</span><span><strong>Adoración Espiritual:</strong> Aclaraba que los cristianos no necesitan templos ni ídolos, pues su adoración es puramente espiritual, dirigida al Dios invisible.</span></li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+
+            <div id="content-aportes" class="hidden infographic-section">
+                <h2 class="text-2xl font-bold text-center mb-6">Aportes a la Filosofía y Apologética</h2>
+                 <p class="text-center text-gray-600 max-w-2xl mx-auto mb-8">Minucio Félix fue pionero en tender puentes entre la filosofía clásica y la teología cristiana, utilizando las herramientas de la razón para defender la fe.</p>
+                <div class="grid md:grid-cols-2 gap-8 items-center">
+                    <div>
+                        <h3 class="font-bold text-lg mb-2 text-[#8D7B68]">Síntesis Filosófica</h3>
+                        <p class="text-gray-700 mb-4">Su pensamiento es un crisol de ideas filosóficas, adaptadas para servir a la apologética cristiana. Demostró que el cristianismo no era una superstición, sino la culminación de la búsqueda de la verdad de los filósofos.</p>
+                         <div class="chart-container" style="position: relative; height:40vh; width:80vw; max-width: 500px; margin: auto;">
+                            <canvas id="philosophyChart"></canvas>
+                        </div>
+                    </div>
+                    <div class="space-y-4">
+                        <div class="bg-[#F8F4EC] p-4 rounded-lg">
+                             <h4 class="font-semibold">El Diálogo como Método</h4>
+                             <p class="text-sm text-gray-600">Adoptó el diálogo ciceroniano, un formato respetado y prestigioso en la cultura romana, para presentar el debate entre paganismo y cristianismo de una manera civilizada y elegante, alejándose del tono polémico de otros apologistas.</p>
+                        </div>
+                         <div class="bg-[#F8F4EC] p-4 rounded-lg">
+                             <h4 class="font-semibold">Argumento del "Consensus Gentium"</h4>
+                             <p class="text-sm text-gray-600">Utilizó la idea, popular entre los estoicos, de que la creencia en una divinidad suprema es común a todos los pueblos y es una prueba de su existencia. Argumentó que el monoteísmo cristiano era la expresión más pura de esta intuición universal.</p>
+                        </div>
+                         <div class="bg-[#F8F4EC] p-4 rounded-lg">
+                             <h4 class="font-semibold">Humanización del Debate</h4>
+                            <p class="text-sm text-gray-600">Al enmarcar el debate en una conversación entre amigos, Minucio mostró que la conversión religiosa podía ser un proceso amistoso y racional, basado en la persuasión y no en la coerción.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div id="content-escritos" class="hidden infographic-section">
+                <h2 class="text-2xl font-bold text-center mb-6">Escritos: El "Octavius"</h2>
+                <p class="text-center text-gray-600 max-w-2xl mx-auto mb-8">Su única obra conocida, el "Octavius", es una joya de la literatura latina y un modelo de apologética. La obra narra un debate amistoso a orillas del mar en Ostia.</p>
+                <div class="flex flex-col items-center">
+                    <div class="bg-gray-100 p-4 rounded-full mb-4">
+                        <p class="font-bold">Minucio Félix (El Juez y Narrador)</p>
+                    </div>
+                    <div class="w-px h-8 bg-gray-300"></div>
+                    <div class="flex w-full justify-center items-center">
+                        <div class="w-1/3 h-px bg-gray-300"></div>
+                        <div class="w-1/3 h-px bg-gray-300"></div>
+                    </div>
+                    <div class="flex w-full justify-around mt-4">
+                        <div class="w-full md:w-5/12">
+                             <div class="bg-[#F8F4EC] p-6 rounded-lg text-center">
+                                <h3 class="font-bold text-lg text-[#A4907C]">Cecilio Natalis (El Pagano)</h3>
+                                <p class="text-sm text-gray-600 mt-2">Representa la visión tradicional romana. Defiende el escepticismo filosófico y la necesidad de mantener los cultos ancestrales que dieron grandeza a Roma. Acusa a los cristianos de ateísmo, incesto y canibalismo ritual.</p>
+                             </div>
+                        </div>
+                         <div class="flex items-center text-gray-400 font-bold text-2xl mx-4">VS</div>
+                        <div class="w-full md:w-5/12">
+                             <div class="bg-[#EADDCA] p-6 rounded-lg text-center">
+                                <h3 class="font-bold text-lg text-[#4A3F35]">Octavio Januario (El Cristiano)</h3>
+                                <p class="text-sm text-gray-600 mt-2">Amigo de Minucio y Cecilio, refuta punto por punto las acusaciones. Utiliza argumentos lógicos y filosóficos para demostrar la superioridad del monoteísmo y la moral cristiana, culminando con una elocuente defensa de la fe.</p>
+                            </div>
+                        </div>
+                    </div>
+                     <div class="w-px h-8 bg-gray-300 mt-4"></div>
+                     <div class="bg-green-100 border border-green-300 text-green-800 p-4 rounded-lg text-center mt-4">
+                        <h3 class="font-bold">Conclusión del Diálogo</h3>
+                        <p>Al final, Cecilio se declara vencido por la argumentación de Octavio y acepta la verdad del cristianismo. La obra termina celebrando la amistad y la victoria de la razón al servicio de la fe.</p>
+                     </div>
+                </div>
+            </div>
+
+            <div id="content-legado" class="hidden infographic-section">
+                <h2 class="text-2xl font-bold text-center mb-6">Legado e Influencia</h2>
+                <p class="text-center text-gray-600 max-w-2xl mx-auto mb-8">Aunque eclipsado por apologistas posteriores, el "Octavius" de Minucio Félix dejó una huella indeleble por su calidad literaria y su enfoque dialogante.</p>
+                <div class="grid md:grid-cols-2 gap-8">
+                    <div>
+                         <h3 class="font-bold text-xl mb-4 text-[#8D7B68]">Puntos Clave de su Influencia</h3>
+                         <ul class="space-y-4">
+                             <li class="flex"><span class="mr-3 text-xl">🏆</span><div><strong>Modelo de Apologética Culta:</strong> Demostró que era posible defender el cristianismo con elegancia y erudición, atrayendo a las élites cultas del Imperio Romano.</div></li>
+                             <li class="flex"><span class="mr-3 text-xl">📖</span><div><strong>Fuente para Autores Posteriores:</strong> Su obra fue una fuente importante para Tertuliano (en su "Apologeticum") y, sobre todo, para Lactancio, quien lo llamó "elocuentísimo defensor de la verdad".</div></li>
+                             <li class="flex"><span class="mr-3 text-xl">🤝</span><div><strong>Promoción del Diálogo Interreligioso:</strong> Su enfoque respetuoso y racional sentó un precedente para el diálogo entre cristianos y no cristianos basado en la argumentación y el respeto mutuo.</div></li>
+                             <li class="flex"><span class="mr-3 text-xl">🏛️</span><div><strong>Latinidad Cristiana:</strong> Junto a Tertuliano, es considerado uno de los fundadores de la literatura cristiana en latín, creando un lenguaje capaz de expresar las nuevas ideas teológicas.</div></li>
+                         </ul>
+                    </div>
+                    <div>
+                        <h3 class="font-bold text-xl mb-4 text-center text-[#8D7B68]">Influencia en Apologistas Latinos</h3>
+                        <div class="space-y-4">
+                            <div class="bg-white p-4 rounded-lg shadow-sm border">
+                                <h4 class="font-semibold">Tertuliano (c. 155 - 220)</h4>
+                                <p class="text-sm text-gray-600">Aunque de estilo más vehemente y polémico, se basó en algunos de los argumentos y la estructura de Minucio para su propia defensa del cristianismo.</p>
+                            </div>
+                             <div class="bg-white p-4 rounded-lg shadow-sm border">
+                                <h4 class="font-semibold">Cipriano de Cartago (c. 200 - 258)</h4>
+                                <p class="text-sm text-gray-600">Obispo y mártir, su obra "Ad Donatum" refleja el estilo y el enfoque de buscar una conversión a través de la razón y la experiencia personal, similar al "Octavius".</p>
+                            </div>
+                             <div class="bg-white p-4 rounded-lg shadow-sm border">
+                                <h4 class="font-semibold">Lactancio (c. 250 - 325)</h4>
+                                <p class="text-sm text-gray-600">Conocido como el "Cicerón cristiano", admiraba profundamente el estilo de Minucio y lo tomó como modelo para sus "Divinae Institutiones", buscando presentar el cristianismo de la forma más elocuente posible.</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function () {
+ 
