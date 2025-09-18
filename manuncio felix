@@ -1,0 +1,105 @@
+document.addEventListener('DOMContentLoaded', function () {
+    // 1. Obtener todos los botones de navegación y secciones de contenido
+    const navButtons = document.querySelectorAll('.nav-btn');
+    const sections = document.querySelectorAll('.infographic-section');
+    const contentContainer = document.getElementById('content-container');
+
+    // 2. Función para mostrar la sección activa y actualizar los botones
+    function showSection(sectionId) {
+        // Ocultar todas las secciones
+        sections.forEach(section => {
+            section.classList.add('hidden');
+        });
+
+        // Mostrar la sección seleccionada
+        const activeSection = document.getElementById(sectionId);
+        if (activeSection) {
+            activeSection.classList.remove('hidden');
+        }
+
+        // Actualizar el estado 'activo' del botón de navegación
+        navButtons.forEach(btn => {
+            btn.classList.remove('active');
+        });
+        const activeButton = document.getElementById(`nav-${sectionId.replace('content-', '')}`);
+        if (activeButton) {
+            activeButton.classList.add('active');
+        }
+    }
+
+    // 3. Añadir un 'event listener' a cada botón de navegación
+    navButtons.forEach(button => {
+        button.addEventListener('click', function () {
+            // El ID del botón es 'nav-biografia', por lo que el ID de la sección es 'content-biografia'
+            const sectionId = `content-${this.id.replace('nav-', '')}`;
+            showSection(sectionId);
+        });
+    });
+
+    // 4. Inicializar el gráfico de barras en la sección de "Aportes"
+    const philosophyChart = document.getElementById('philosophyChart');
+    if (philosophyChart) {
+        new Chart(philosophyChart, {
+            type: 'bar',
+            data: {
+                labels: ['Platonismo', 'Estoicismo', 'Cicerón', 'Aristotelismo'],
+                datasets: [{
+                    label: 'Influencia Filosófica',
+                    data: [35, 45, 60, 15], // Valores representativos, puedes ajustarlos
+                    backgroundColor: [
+                        '#EFE7DA',
+                        '#EADDCA',
+                        '#C8B6A6',
+                        '#A4907C'
+                    ],
+                    borderColor: '#4A3F35',
+                    borderWidth: 1,
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                scales: {
+                    y: {
+                        beginAtZero: true,
+                        ticks: {
+                            color: '#4A3F35'
+                        },
+                        grid: {
+                            color: '#F0EAD6'
+                        }
+                    },
+                    x: {
+                        ticks: {
+                            color: '#4A3F35'
+                        },
+                        grid: {
+                            display: false
+                        }
+                    }
+                },
+                plugins: {
+                    legend: {
+                        display: false
+                    },
+                    tooltip: {
+                        backgroundColor: 'rgba(74, 63, 53, 0.9)',
+                        titleColor: '#FFFFFF',
+                        bodyColor: '#FFFFFF'
+                    }
+                }
+            }
+        });
+    }
+
+    // Opcional: añadir la funcionalidad de descarga.
+    // Esta función convertiría una sección del HTML en una imagen para descargar.
+    // Requiere una biblioteca como `html2canvas` y `jsPDF` para una solución robusta.
+    // Aquí se muestra un ejemplo simple que solo alertaría.
+    const downloadBtns = document.querySelectorAll('.download-btn');
+    downloadBtns.forEach(btn => {
+        btn.addEventListener('click', function() {
+            alert('Función de descarga no implementada. Necesitarías una biblioteca como html2canvas para convertir la sección en una imagen o PDF.');
+        });
+    });
+});
